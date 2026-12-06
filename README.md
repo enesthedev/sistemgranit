@@ -1,67 +1,117 @@
-# Payload Blank Template
+<p align="center">
+  <img src="public/sistem-granit.png" alt="Sistem Granit logo" width="160">
+</p>
 
-This template comes configured with the bare minimum to get started on anything you need.
+<h1 align="center">Sistem Granit</h1>
 
-## Quick start
+<p align="center">
+  Website and content panel for sistemgranit.com, built with Payload CMS and Next.js.
+</p>
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#tech-stack">Tech stack</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#scripts">Scripts</a> ·
+  <a href="#project-structure">Project structure</a>
+</p>
 
-## Quick Start - local setup
+This repository holds the Sistem Granit website. The public site and the Payload admin panel run in one Next.js app, split by route group. Editors manage products, brands, projects and contact form submissions in the panel at `/panel`, which is in Turkish with English as a second language.
 
-To spin up this template locally, follow these steps:
+## Features
 
-### Clone
+- **Public site** in Turkish: home page, products (`/urunler`), product detail pages, products by brand (`/urunler/kategori/[slug]`), brands (`/markalar`), projects (`/projeler`) with detail pages, about (`/hakkimizda`) and contact (`/iletisim`).
+- **Admin panel** at `/panel`, with Turkish auth routes (`/panel/giris`, `/panel/sifremi-unuttum` and others). Old `/admin` links redirect to `/panel`.
+- **Collections:** categories (brands), products, projects, media, contact submissions and users.
+- **SEO:** `robots.ts`, `sitemap.ts` and generated Open Graph images. Canonical URLs, sitemap and JSON-LD use `NEXT_PUBLIC_SITE_URL`.
+- **Media** stored in Vercel Blob and served through Payload (`/api/media/file/...`), with browser-side uploads to get past Vercel's 4.5 MB server limit.
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+## Tech stack
 
-### Development
+| Area | Choice |
+|---|---|
+| Framework | Next.js 16 (App Router), React 19 |
+| CMS | Payload 3, Lexical rich-text editor |
+| Database | Vercel Postgres (`@payloadcms/db-vercel-postgres`) |
+| Media storage | Vercel Blob (`@payloadcms/storage-vercel-blob`) |
+| Styling | Tailwind CSS v4 and shadcn/ui on the public site; the admin keeps its own SCSS |
+| Tests | Vitest (integration), Playwright (e2e) |
+| Package manager | bun |
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URL` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+## Getting started
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+Requirements: Node.js `^18.20.2 || >=20.9.0`, bun `>=1.0.0`, a Postgres database and a Vercel Blob token.
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
+1. Install dependencies:
 
-#### Docker (Optional)
+   ```bash
+   bun install
+   ```
 
-If you prefer to use Docker for local development instead of a local MongoDB instance, the provided docker-compose.yml file can be used.
+2. Copy the example environment file and fill it in:
 
-To do so, follow these steps:
+   ```bash
+   cp .env.example .env
+   ```
 
-- Modify the `MONGODB_URL` in your `.env` file to `mongodb://127.0.0.1/<dbname>`
-- Modify the `docker-compose.yml` file's `MONGODB_URL` to match the above `<dbname>`
-- Run `docker-compose up` to start the database, optionally pass `-d` to run in the background.
+   | Variable | Purpose |
+   |---|---|
+   | `POSTGRES_URL` | Postgres connection string |
+   | `PAYLOAD_SECRET` | Secret used by Payload |
+   | `BLOB_READ_WRITE_TOKEN` | Vercel Blob token, needed for media uploads and for running the seed locally |
+   | `NEXT_PUBLIC_SITE_URL` | Canonical origin for canonicals, sitemap and JSON-LD. Set it on preview deployments so they do not emit production URLs |
 
-## How it works
+3. Start the dev server:
 
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
+   ```bash
+   bun dev
+   ```
 
-### Collections
+   The site runs at http://localhost:3000 and the admin panel at http://localhost:3000/panel. On first visit the panel asks you to create the first admin user.
 
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
+4. Optional: load sample content.
 
-- #### Users (Authentication)
+   ```bash
+   bun run seed:images   # procedural placeholder stone images into public/seed/
+   bun run seed          # sample categories, products and projects (only if empty)
+   bun run seed --force  # wipe content collections, then reseed
+   ```
 
-  Users are auth-enabled collections that have access to the admin panel.
+## Scripts
 
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
+| Command | What it does |
+|---|---|
+| `bun dev` | Start the dev server |
+| `bun run devsafe` | Delete `.next`, then start the dev server (use when the build cache is broken) |
+| `bun run build` | Production build |
+| `bun run start` | Serve the production build |
+| `bun run lint` | Run ESLint |
+| `bun run test` | Run integration tests, then e2e tests |
+| `bun run test:int` | Vitest integration tests (`tests/int/`) |
+| `bun run test:e2e` | Playwright e2e tests (`tests/e2e/`) |
+| `bun run generate:types` | Regenerate `src/payload-types.ts` from the Payload config |
+| `bun run generate:importmap` | Regenerate the admin import map |
+| `bun run generate:favicon` | Build the favicons in `src/app/` from `public/sistem-granit.png` |
+| `bun run import:products` | Import the real catalogue from brand photo folders under `public/internet sitesi için fotoğraflar/`. This wipes products, projects, categories, media and contact submissions first |
+| `bun run payload` | Run the Payload CLI |
 
-- #### Media
+`bun scripts/normalize-brand-logo.mjs <input...> [--out <dir>]` trims a transparent brand logo and centres it on the shared 1600x480 card canvas.
 
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
+After changing a collection, field or the config in `src/`, run `bun run generate:types`. After adding or removing admin components, run `bun run generate:importmap`.
 
-### Docker
+## Project structure
 
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
-
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
-
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+```text
+src/
+  app/
+    (frontend)/      public site (Tailwind + shadcn)
+    (payload)/       Payload admin, REST and GraphQL routes
+    actions/         server actions
+    robots.ts, sitemap.ts
+  collections/       Payload collections
+  components/        UI, including shadcn components in components/ui/
+  fields/, hooks/, lib/
+  payload.config.ts  Payload configuration
+scripts/             seed, import and image helper scripts
+tests/               int/ (Vitest) and e2e/ (Playwright)
+```
